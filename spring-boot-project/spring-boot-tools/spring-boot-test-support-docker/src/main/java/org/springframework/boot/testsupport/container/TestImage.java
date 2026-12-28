@@ -75,6 +75,7 @@ public enum TestImage {
 	 */
 	ELASTICSEARCH("docker.elastic.co/elasticsearch/elasticsearch", "7.17.5", () -> ElasticsearchContainer.class,
 			(container) -> ((ElasticsearchContainer) container).withEnv("ES_JAVA_OPTS", "-Xms32m -Xmx512m")
+				.withEnv("JDK_JAVA_OPTIONS", "-XX:-UseContainerSupport")
 				.withStartupAttempts(5)
 				.withStartupTimeout(Duration.ofMinutes(10))),
 
@@ -110,6 +111,7 @@ public enum TestImage {
 	 */
 	NEO4J("neo4j", "4.4.11", () -> Neo4jContainer.class,
 			(container) -> ((Neo4jContainer<?>) container).withStartupAttempts(5)
+				.withEnv("NEO4J_dbms_jvm_additional", "-XX:-UseContainerSupport")
 				.withStartupTimeout(Duration.ofMinutes(10))),
 
 	/**
