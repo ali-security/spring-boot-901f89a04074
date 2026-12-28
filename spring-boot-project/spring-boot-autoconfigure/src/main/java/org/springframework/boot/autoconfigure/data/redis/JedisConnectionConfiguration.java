@@ -128,16 +128,19 @@ class JedisConnectionConfiguration extends RedisConnectionConfiguration {
 
 	private void applySsl(JedisClientConfigurationBuilder builder) {
 		JedisSslClientConfigurationBuilder sslBuilder = builder.useSsl();
+		SSLParameters sslParameters = new SSLParameters();
 		if (getProperties().getSsl().getBundle() != null) {
 			SslBundle sslBundle = getSslBundles().getBundle(getProperties().getSsl().getBundle());
 			sslBuilder.sslSocketFactory(sslBundle.createSslContext().getSocketFactory());
 			SslOptions sslOptions = sslBundle.getOptions();
-			SSLParameters sslParameters = new SSLParameters();
 			PropertyMapper map = PropertyMapper.get().alwaysApplyingWhenNonNull();
 			map.from(sslOptions.getCiphers()).to(sslParameters::setCipherSuites);
 			map.from(sslOptions.getEnabledProtocols()).to(sslParameters::setProtocols);
-			sslBuilder.sslParameters(sslParameters);
 		}
+		if (getProperties().getSsl().isVerifyHostname()) {
+			sslParameters.setEndpointIdentificationAlgorithm("HTTPS");
+		}
+		sslBuilder.sslParameters(sslParameters);
 	}
 
 	private void applyPooling(RedisProperties.Pool pool,
@@ -161,7 +164,12 @@ class JedisConnectionConfiguration extends RedisConnectionConfiguration {
 
 	private void customizeConfigurationFromUrl(JedisClientConfiguration.JedisClientConfigurationBuilder builder) {
 		if (urlUsesSsl()) {
-			builder.useSsl();
+			JedisSslClientConfigurationBuilder sslBuilder = builder.useSsl();
+			if (!isSslEnabled() && getProperties().getSsl().isVerifyHostname()) {
+				SSLParameters sslParameters = new SSLParameters();
+				sslParameters.setEndpointIdentificationAlgorithm("HTTPS");
+				sslBuilder.sslParameters(sslParameters);
+			}
 		}
 	}
 
