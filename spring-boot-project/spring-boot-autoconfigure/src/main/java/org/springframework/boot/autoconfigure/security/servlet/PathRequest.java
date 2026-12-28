@@ -78,12 +78,21 @@ public final class PathRequest {
 
 		@Override
 		protected void initialized(Supplier<H2ConsoleProperties> h2ConsoleProperties) {
-			this.delegate = new AntPathRequestMatcher(h2ConsoleProperties.get().getPath() + "/**");
+			String pattern = withoutTrailingSlash(h2ConsoleProperties.get().getPath()) + "/**";
+			this.delegate = new AntPathRequestMatcher(pattern);
 		}
 
 		@Override
 		protected boolean matches(HttpServletRequest request, Supplier<H2ConsoleProperties> context) {
 			return this.delegate.matches(request);
+		}
+
+		private static String withoutTrailingSlash(String path) {
+			String normalizedPath = path;
+			while (normalizedPath.endsWith("/")) {
+				normalizedPath = normalizedPath.substring(0, normalizedPath.length() - 1);
+			}
+			return normalizedPath;
 		}
 
 	}
